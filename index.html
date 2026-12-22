@@ -134,7 +134,7 @@
   import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { getFirestore, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
- const firebaseConfig = {
+  const firebaseConfig = {
   apiKey: "AIzaSyDZi3KHe2o4Gtks6IFophNDgePew3WuWJI",
   authDomain: "eshetu-grain.firebaseapp.com",
   projectId: "eshetu-grain",
@@ -143,7 +143,7 @@
   appId: "1:456785469516:web:79e5002357c528e4fb54e9",
   measurementId: "G-G913ZWKLTS"
 };
-  
+
   const emailEl = document.getElementById("authEmail");
   const passEl = document.getElementById("authPass");
   const rowsEl = document.getElementById("rows");
@@ -153,6 +153,11 @@
 
   let auth = null, db = null, currentUser = null, localMode = false, entryType = "in", entries = [];
 
+  function clearMsg() {
+    const el = document.getElementById("msg");
+    el.textContent = "";
+    el.className = "msg";
+  }
   function showMsg(text, type = "ok") {
     const el = document.getElementById("msg");
     el.textContent = text;
@@ -175,9 +180,10 @@
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (user) {
+        clearMsg();
         showApp("Cloud: " + user.email);
         await loadEntries();
-      } else {
+      } else if (!localMode) {
         showAuth();
       }
     });
@@ -187,12 +193,14 @@
   }
 
   window.useLocalOnly = async () => {
+    clearMsg();
     localMode = true;
     showApp("Local Mode (በዚህ መሣሪያ ብቻ)");
     await loadEntries();
   };
 
   window.loginUser = async () => {
+    clearMsg();
     if (!auth) return showMsg("Firebase አልተጀመረም።", "err");
     try {
       await signInWithEmailAndPassword(auth, emailEl.value.trim(), passEl.value);
@@ -200,6 +208,7 @@
   };
 
   window.signupUser = async () => {
+    clearMsg();
     if (!auth) return showMsg("Firebase አልተጀመረም።", "err");
     try {
       await createUserWithEmailAndPassword(auth, emailEl.value.trim(), passEl.value);
@@ -208,8 +217,16 @@
   };
 
   window.logoutUser = async () => {
-    if (auth && currentUser) await signOut(auth);
     localMode = false;
+    if (auth && currentUser) {
+      try {
+        await signOut(auth);
+      } catch (e) {
+        showMsg("Logout ስህተት: " + e.message, "err");
+      }
+    }
+    passEl.value = "";
+    clearMsg();
     showAuth();
   };
 
@@ -256,6 +273,7 @@
   }
 
   window.addEntry = async () => {
+    clearMsg();
     const qtyVal = Number(document.getElementById("qty").value);
     if (!qtyVal || qtyVal <= 0) return showMsg("ትክክለኛ የኩንታል ብዛት አስገባ።", "err");
     const { balance } = calcBalance();
