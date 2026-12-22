@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>የኩንታል እህል ክምችት መዝገብ</title>
+  <style>
+    :root {
+      --bg: #f4f6f3; --card: #ffffff; --text: #1c241e; --muted: #5c6b60;
+      --primary: #1f6f43; --danger: #b42318; --danger-bg: #fef3f2; --border: #d7dfd8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    h1, h2 { margin: 0 0 10px; font-size: 1.2rem; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.95rem; }
+    button { cursor: pointer; font-weight: 600; border: none; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-soft { background: #e8efe9; color: var(--text); border: 1px solid var(--border); }
+    .mode-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .mode-btns button.active.in { background: var(--primary); color: #fff; }
+    .mode-btns button.active.out { background: var(--danger); color: #fff; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+    .stat-box { background: #f8faf8; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .stat-num { font-size: 1.3rem; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    .msg { padding: 10px; border-radius: 8px; margin-bottom: 10px; display: none; }
+    .msg.err { display: block; background: var(--danger-bg); color: var(--danger); }
+    .msg.ok { display: block; background: #ecfdf3; color: #067647; }
+    .hidden { display: none; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .toolbar button, .toolbar label { width: auto; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div id="msg" class="msg"></div>
+
+  <div id="authCard" class="card">
+    <h1>መግቢያ (Username / Email & Password)</h1>
+    <div class="row">
+      <div>
+        <label>ኢሜይል (Email)</label>
+        <input id="authEmail" type="email" placeholder="example@gmail.com" />
+      </div>
+      <div>
+        <label>የይለፍ ቃል (Password)</label>
+        <input id="authPass" type="password" placeholder="ቢያንስ 6 ፊደላት" />
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn-primary" type="button" onclick="loginUser()">ግባ (Login)</button>
+      <button class="btn-soft" type="button" onclick="signupUser()">አዲስ መመዝገቢያ (Sign Up)</button>
+      <button class="btn-soft" type="button" onclick="useLocalOnly()">ያለ Cloud በስልክ ብቻ ተጠቀም</button>
+    </div>
+  </div>
+
+  <div id="appSection" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div>
+          <h1>የኩንታል እህል ክምችት መዝገብ</h1>
+          <small id="statusText" style="color:var(--muted);"></small>
+        </div>
+        <button class="btn-soft" type="button" style="width:auto;" onclick="logoutUser()">ውጣ (Logout)</button>
+      </div>
+    </div>
+
+    <div class="card stats">
+      <div class="stat-box"><div>ጠቅላላ ገቢ</div><div id="totalIn" class="stat-num">0</div></div>
+      <div class="stat-box"><div>ጠቅላላ ወጪ</div><div id="totalOut" class="stat-num">0</div></div>
+      <div class="stat-box"><div>ቀሪ በመጋዘን</div><div id="balance" class="stat-num">0</div></div>
+    </div>
+
+    <div class="card">
+      <h2>አዲስ ገቢ ወይም ወጪ መዝግብ</h2>
+      <div class="mode-btns">
+        <button id="btnIn" class="btn-soft active in" type="button" onclick="setType('in')">+ ገቢ (ወደ መጋዘን)</button>
+        <button id="btnOut" class="btn-soft" type="button" onclick="setType('out')">- ወጪ (ከመጋዘን)</button>
+      </div>
+      <div class="row">
+        <div>
+          <label>የእህል ዓይነት</label>
+          <select id="grain">
+            <option>በቆሎ</option>
+            <option>ለውዝ</option>
+            <option>ጤፍ</option>
+            <option>ስንዴ</option>
+            <option>ሌላ</option>
+          </select>
+        </div>
+        <div>
+          <label>የኩንታል ብዛት</label>
+          <input id="qty" type="number" step="0.5" min="0.5" placeholder="ምሳሌ 12" />
+        </div>
+        <div>
+          <label>የደንበኛ / ሻጭ ስም</label>
+          <input id="party" type="text" placeholder="ስም" />
+        </div>
+        <div>
+          <label>ማስታወሻ</label>
+          <input id="note" type="text" placeholder="ቀን ወይም ባች" />
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="saveBtn" class="btn-primary" type="button" onclick="addEntry()">+ ገቢ መዝግብ</button>
+        <button class="btn-soft" type="button" onclick="exportCSV()">ወደ Excel (CSV)</button>
+        <button class="btn-soft" type="button" onclick="exportJSON()">Backup አስቀምጥ</button>
+        <label class="btn-soft" style="padding:10px; cursor:pointer;">
+          Backup መልስ <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+        </label>
+      </div>
+    </div>
+
+    <div class="card" style="overflow-x:auto;">
+      <h2>የተመዘገቡ እንቅስቃሴዎች</h2>
+      <table>
+        <thead>
+          <tr><th>ቀን</th><th>ዓይነት</th><th>እህል</th><th>ኩንታል</th><th>ስም</th><th>ማስታወሻ</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+ const firebaseConfig = {
+  apiKey: "AIzaSyDZi3KHe2o4Gtks6IFophNDgePew3WuWJI",
+  authDomain: "eshetu-grain.firebaseapp.com",
+  projectId: "eshetu-grain",
+  storageBucket: "eshetu-grain.firebasestorage.app",
+  messagingSenderId: "456785469516",
+  appId: "1:456785469516:web:79e5002357c528e4fb54e9",
+  measurementId: "G-G913ZWKLTS"
+};
+  
+  const emailEl = document.getElementById("authEmail");
+  const passEl = document.getElementById("authPass");
+  const rowsEl = document.getElementById("rows");
+  const btnIn = document.getElementById("btnIn");
+  const btnOut = document.getElementById("btnOut");
+  const saveBtn = document.getElementById("saveBtn");
+
+  let auth = null, db = null, currentUser = null, localMode = false, entryType = "in", entries = [];
+
+  function showMsg(text, type = "ok") {
+    const el = document.getElementById("msg");
+    el.textContent = text;
+    el.className = "msg " + type;
+  }
+  function showAuth() {
+    document.getElementById("authCard").classList.remove("hidden");
+    document.getElementById("appSection").classList.add("hidden");
+  }
+  function showApp(label) {
+    document.getElementById("authCard").classList.add("hidden");
+    document.getElementById("appSection").classList.remove("hidden");
+    document.getElementById("statusText").textContent = label;
+  }
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        showApp("Cloud: " + user.email);
+        await loadEntries();
+      } else {
+        showAuth();
+      }
+    });
+  } catch (e) {
+    showAuth();
+    showMsg("Firebase ማስጀመር አልተቻለም: " + e.message, "err");
+  }
+
+  window.useLocalOnly = async () => {
+    localMode = true;
+    showApp("Local Mode (በዚህ መሣሪያ ብቻ)");
+    await loadEntries();
+  };
+
+  window.loginUser = async () => {
+    if (!auth) return showMsg("Firebase አልተጀመረም።", "err");
+    try {
+      await signInWithEmailAndPassword(auth, emailEl.value.trim(), passEl.value);
+    } catch (e) { showMsg("Login ስህተት: " + e.code + " - " + e.message, "err"); }
+  };
+
+  window.signupUser = async () => {
+    if (!auth) return showMsg("Firebase አልተጀመረም።", "err");
+    try {
+      await createUserWithEmailAndPassword(auth, emailEl.value.trim(), passEl.value);
+      showMsg("መለያ ተፈጥሯል።", "ok");
+    } catch (e) { showMsg("Sign Up ስህተት: " + e.code + " - " + e.message, "err"); }
+  };
+
+  window.logoutUser = async () => {
+    if (auth && currentUser) await signOut(auth);
+    localMode = false;
+    showAuth();
+  };
+
+  window.setType = (t) => {
+    entryType = t;
+    btnIn.className = t === "in" ? "btn-soft active in" : "btn-soft";
+    btnOut.className = t === "out" ? "btn-soft active out" : "btn-soft";
+    saveBtn.className = t === "in" ? "btn-primary" : "btn-danger";
+    saveBtn.textContent = t === "in" ? "+ ገቢ መዝግብ" : "- ወጪ መዝግብ";
+  };
+
+  function calcBalance() {
+    const totalIn = entries.filter(x => x.type === "in").reduce((s, x) => s + Number(x.qty), 0);
+    const totalOut = entries.filter(x => x.type === "out").reduce((s, x) => s + Number(x.qty), 0);
+    return { totalIn, totalOut, balance: totalIn - totalOut };
+  }
+
+  function render() {
+    const { totalIn, totalOut, balance } = calcBalance();
+    document.getElementById("totalIn").textContent = totalIn;
+    document.getElementById("totalOut").textContent = totalOut;
+    document.getElementById("balance").textContent = balance;
+    rowsEl.innerHTML = entries.slice().reverse().map(x => `
+      <tr>
+        <td>${x.date || ""}</td>
+        <td>${x.type === "in" ? "ገቢ" : "ወጪ"}</td>
+        <td>${x.grain || ""}</td>
+        <td>${x.qty}</td>
+        <td>${x.party || ""}</td>
+        <td>${x.note || ""}</td>
+      </tr>
+    `).join("");
+  }
+
+  async function loadEntries() {
+    if (!localMode && currentUser && db) {
+      const q = query(collection(db, "grain_entries"), where("uid", "==", currentUser.uid));
+      const snap = await getDocs(q);
+      entries = snap.docs.map(d => d.data());
+    } else {
+      entries = JSON.parse(localStorage.getItem("ehil_entries_v1") || "[]");
+    }
+    render();
+  }
+
+  window.addEntry = async () => {
+    const qtyVal = Number(document.getElementById("qty").value);
+    if (!qtyVal || qtyVal <= 0) return showMsg("ትክክለኛ የኩንታል ብዛት አስገባ።", "err");
+    const { balance } = calcBalance();
+    if (entryType === "out" && qtyVal > balance) {
+      return showMsg(`በመጋዘን ያለው ቀሪ ${balance} ኩንታል ብቻ ነው።`, "err");
+    }
+    const item = {
+      date: new Date().toISOString().slice(0, 10),
+      type: entryType,
+      grain: document.getElementById("grain").value,
+      qty: qtyVal,
+      party: document.getElementById("party").value.trim(),
+      note: document.getElementById("note").value.trim()
+    };
+    if (!localMode && currentUser && db) {
+      await addDoc(collection(db, "grain_entries"), { ...item, uid: currentUser.uid });
+    } else {
+      localStorage.setItem("ehil_entries_v1", JSON.stringify([...entries, item]));
+    }
+    entries.push(item);
+    document.getElementById("qty").value = "";
+    render();
+    showMsg("ተመዝግቧል።", "ok");
+  };
+
+  window.exportCSV = () => {
+    const csv = ["date,type,grain,qty,party,note", ...entries.map(x => [x.date, x.type, x.grain, x.qty, x.party, x.note].join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ehil_inventory.csv";
+    a.click();
+  };
+
+  window.exportJSON = () => {
+    const blob = new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ehil_backup.json";
+    a.click();
+  };
+
+  window.importJSON = async (ev) => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data)) return showMsg("የBackup ፋይሉ ትክክል አይደለም።", "err");
+    entries = data;
+    localStorage.setItem("ehil_entries_v1", JSON.stringify(entries));
+    render();
+    showMsg("Backup ተመልሷል።", "ok");
+  };
+</script>
+</body>
+</html>
