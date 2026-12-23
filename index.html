@@ -24,9 +24,9 @@
     .mode-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .mode-btns button.active.in { background: var(--primary); color: #fff; }
     .mode-btns button.active.out { background: var(--danger); color: #fff; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 10px; text-align: center; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 10px; text-align: center; }
     .stat-box { background: #f8faf8; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
-    .stat-num { font-size: 1.3rem; font-weight: 700; }
+    .stat-num { font-size: 1.25rem; font-weight: 700; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { padding: 10px 6px; border-bottom: 1px solid var(--border); text-align: left; overflow-wrap: anywhere; }
     .party-row { cursor: pointer; }
@@ -44,6 +44,7 @@
     .search-wrap { display: flex; gap: 6px; align-items: center; flex: 1 1 240px; max-width: 320px; }
     .search-wrap button { width: auto; padding: 9px 12px; }
     .badge-credit { color: var(--danger); font-weight: 600; }
+    .hint { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
     .modal-backdrop.open { display: flex; }
     .modal-box { background: var(--card); border-radius: 14px; border: 1px solid var(--border); max-width: 680px; width: 100%; max-height: 85vh; overflow: auto; padding: 16px; }
@@ -58,21 +59,21 @@
 
   <div id="authCard" class="card">
     <h1>መግቢያ (Username / Email & Password)</h1>
-    <div class="form-stack">
+    <form class="form-stack" onsubmit="event.preventDefault(); loginUser();">
       <div>
         <label>ኢሜይል (Email)</label>
-        <input id="authEmail" type="email" placeholder="example@gmail.com" />
+        <input id="authEmail" type="email" autocomplete="username" placeholder="example@gmail.com" />
       </div>
       <div>
         <label>የይለፍ ቃል (Password)</label>
-        <input id="authPass" type="password" placeholder="ቢያንስ 6 ፊደላት" />
+        <input id="authPass" type="password" autocomplete="current-password" placeholder="ቢያንስ 6 ፊደላት" />
       </div>
-    </div>
-    <div class="toolbar">
-      <button class="btn-primary" type="button" onclick="loginUser()">ግባ (Login)</button>
-      <button class="btn-soft" type="button" onclick="signupUser()">አዲስ መመዝገቢያ (Sign Up)</button>
-      <button class="btn-soft" type="button" onclick="useLocalOnly()">ያለ Cloud በስልክ ብቻ ተጠቀም</button>
-    </div>
+      <div class="toolbar">
+        <button class="btn-primary" type="submit">ግባ (Login)</button>
+        <button class="btn-soft" type="button" onclick="signupUser()">አዲስ መመዝገቢያ (Sign Up)</button>
+        <button class="btn-soft" type="button" onclick="useLocalOnly()">ያለ Cloud በስልክ ብቻ ተጠቀም</button>
+      </div>
+    </form>
   </div>
 
   <div id="appSection" class="hidden">
@@ -87,9 +88,9 @@
     </div>
 
     <div class="card stats">
-      <div class="stat-box"><div>ጠቅላላ ገቢ</div><div id="totalIn" class="stat-num">0</div></div>
-      <div class="stat-box"><div>ጠቅላላ ወጪ</div><div id="totalOut" class="stat-num">0</div></div>
-      <div class="stat-box"><div>ቀሪ በመጋዘን</div><div id="balance" class="stat-num">0</div></div>
+      <div class="stat-box"><div>ጠቅላላ ገቢ</div><div id="totalIn" class="stat-num">0 ኩንታል</div></div>
+      <div class="stat-box"><div>ጠቅላላ ወጪ</div><div id="totalOut" class="stat-num">0 ኩንታል</div></div>
+      <div class="stat-box"><div>ቀሪ በመጋዘን</div><div id="balance" class="stat-num">0 ኩንታል</div></div>
       <div class="stat-box"><div>ጠቅላላ እዳ (ብር)</div><div id="totalDebt" class="stat-num debt-text">0</div></div>
     </div>
 
@@ -111,8 +112,16 @@
           </select>
         </div>
         <div>
-          <label>የኩንታል ብዛት</label>
-          <input id="qty" type="number" step="0.5" min="0.5" placeholder="ምሳሌ 12" />
+          <label>የመለኪያ ዓይነት</label>
+          <select id="unit" onchange="updateUnitHint()">
+            <option value="q">ኩንታል (ምሳሌ 4.34)</option>
+            <option value="kg">ኪሎ (100 ኪሎ = 1 ኩንታል)</option>
+          </select>
+          <div id="unitHint" class="hint">4.34 ኩንታል = 434 ኪሎ</div>
+        </div>
+        <div>
+          <label>ብዛት</label>
+          <input id="qty" type="number" step="0.01" min="0.01" placeholder="ምሳሌ 4.34 ወይም 434 ኪሎ" oninput="updateUnitHint()" />
         </div>
         <div>
           <label>የደንበኛ / ሻጭ ስም</label>
@@ -154,7 +163,7 @@
       </div>
       <table>
         <thead>
-          <tr><th>ስም</th><th>ቦታ</th><th>ገቢ</th><th>ወጪ</th><th>ቀሪ/ቅናሽ</th><th>እዳ (ብር)</th></tr>
+          <tr><th>ስም</th><th>ቦታ</th><th>ገቢ (ኩንታል)</th><th>ወጪ (ኩንታል)</th><th>ቀሪ/ቅናሽ</th><th>እዳ (ብር)</th></tr>
         </thead>
         <tbody id="partySummary"></tbody>
       </table>
@@ -225,6 +234,15 @@
 
   let auth = null, db = null, currentUser = null, localMode = false, entryType = "in", entries = [], logOpen = false, activePartyKey = "";
 
+  function roundQ(n) {
+    return Math.round((Number(n) || 0) * 100) / 100;
+  }
+  function formatQ(n) {
+    const r = roundQ(n);
+    const q = Math.trunc(r);
+    const kg = Math.round((Math.abs(r) - Math.abs(q)) * 100);
+    return kg > 0 ? `${r} ኩንታል (${q}ኩንታል ${kg}ኪሎ)` : `${r} ኩንታል`;
+  }
   function normalizeName(name) {
     return (name || "ያልተገለጸ").trim().replace(/\s+/g, " ");
   }
@@ -250,6 +268,17 @@
     document.getElementById("appSection").classList.remove("hidden");
     document.getElementById("statusText").textContent = label;
   }
+
+  window.updateUnitHint = () => {
+    const unit = document.getElementById("unit").value;
+    const val = Number(document.getElementById("qty").value || 0);
+    const hint = document.getElementById("unitHint");
+    if (unit === "kg") {
+      hint.textContent = `${val} ኪሎ = ${roundQ(val / 100)} ኩንታል`;
+    } else {
+      hint.textContent = `${val} ኩንታል = ${Math.round(val * 100)} ኪሎ`;
+    }
+  };
 
   window.clearSearch = () => {
     const el = document.getElementById("partySearch");
@@ -286,8 +315,11 @@
   window.loginUser = async () => {
     clearMsg();
     if (!auth) return showMsg("Firebase አልተጀመረም።", "err");
+    const em = emailEl.value.trim();
+    const pw = passEl.value;
+    if (!em || !pw) return showMsg("ኢሜይል እና Password አስገባ።", "err");
     try {
-      await signInWithEmailAndPassword(auth, emailEl.value.trim(), passEl.value);
+      await signInWithEmailAndPassword(auth, em, pw);
     } catch (e) { showMsg("Login ስህተት: " + e.code + " - " + e.message, "err"); }
   };
 
@@ -303,11 +335,7 @@
   window.logoutUser = async () => {
     localMode = false;
     if (auth && currentUser) {
-      try {
-        await signOut(auth);
-      } catch (e) {
-        showMsg("Logout ስህተት: " + e.message, "err");
-      }
+      try { await signOut(auth); } catch (e) { showMsg("Logout ስህተት: " + e.message, "err"); }
     }
     passEl.value = "";
     clearMsg();
@@ -333,19 +361,230 @@
     const items = entries.filter(x => normalizeName(x.party).toLowerCase() === key);
     if (!items.length) return;
     const displayName = normalizeName(items[0].party);
-    const inQty = items.filter(x => x.type === "in").reduce((s, x) => s + Number(x.qty || 0), 0);
-    const outQty = items.filter(x => x.type === "out").reduce((s, x) => s + Number(x.qty || 0), 0);
+    const inQty = roundQ(items.filter(x => x.type === "in").reduce((s, x) => s + Number(x.qty || 0), 0));
+    const outQty = roundQ(items.filter(x => x.type === "out").reduce((s, x) => s + Number(x.qty || 0), 0));
     const debtSum = items.reduce((s, x) => s + Number(x.debt || 0), 0);
-    const net = inQty - outQty;
+    const net = roundQ(inQty - outQty);
     document.getElementById("historyTitle").textContent = `ታሪክ: ${displayName}`;
     document.getElementById("renameInput").value = displayName === "ያልተገለጸ" ? "" : displayName;
     document.getElementById("historyStats").textContent =
-      `ገቢ: ${inQty} \vert{} ወጪ: ${outQty} | ቀሪ/ቅናሽ: ${net < 0 ? Math.abs(net) + " (ቅናሽ/ብድር)" : net} \vert{} እዳ: ${debtSum} ብር`;
+      `ገቢ: ${formatQ(inQty)} | ወጪ: ${formatQ(outQty)} | ቀሪ/ቅናሽ: ${net < 0 ? formatQ(Math.abs(net)) + " (ቅናሽ/ብድር)" : formatQ(net)} | እዳ: ${debtSum} ብር`;
     document.getElementById("historyRows").innerHTML = items.slice().reverse().map(x => `
       <tr class="${Number(x.debt || 0) > 0 ? "debt-row" : ""}">
         <td>${x.date || ""}</td>
         <td>${x.type === "in" ? "ገቢ" : "ወጪ"}</td>
         <td>${x.grain || ""}</td>
-        <td>${x.qty}</td>
+        <td>${formatQ(x.qty)}</td>
         <td>${normalizePlace(x.location) || "-"}</td>
-        <td>${Number(x.debt || 0) > 0 ?
+        <td>${Number(x.debt || 0) > 0 ? Number(x.debt) + " ብር" : "0"}</td>
+        <td>${x.note || ""}</td>
+      </tr>
+    `).join("");
+    document.getElementById("historyModal").classList.add("open");
+  };
+
+  window.closeHistory = () => {
+    activePartyKey = "";
+    document.getElementById("historyModal").classList.remove("open");
+  };
+
+  window.renameParty = async () => {
+    clearMsg();
+    const nextName = normalizeName(document.getElementById("renameInput").value);
+    if (!nextName || nextName === "ያልተገለጸ") return showMsg("ትክክለኛ አዲስ ስም አስገባ።", "err");
+    const matching = entries.filter(x => normalizeName(x.party).toLowerCase() === activePartyKey);
+    if (!matching.length) return;
+    try {
+      for (const item of matching) {
+        item.party = nextName;
+        if (!localMode && currentUser && db && item.id) {
+          await updateDoc(doc(db, "grain_entries", item.id), { party: nextName });
+        }
+      }
+      localStorage.setItem("ehil_entries_v1", JSON.stringify(entries.map(({ id, ...rest }) => rest)));
+      render();
+      openHistory(nextName.toLowerCase());
+      showMsg(`ስሙ ወደ "${nextName}" ተቀይሯል።`, "ok");
+    } catch (e) { showMsg("ስም ማስተካከል አልተቻለም: " + e.message, "err"); }
+  };
+
+  window.clearPartyDebt = async () => {
+    clearMsg();
+    const matching = entries.filter(x => normalizeName(x.party).toLowerCase() === activePartyKey && Number(x.debt || 0) > 0);
+    if (!matching.length) return showMsg("በዚህ ስም የተመዘገበ እዳ የለም።", "ok");
+    try {
+      for (const item of matching) {
+        item.debt = 0;
+        if (!localMode && currentUser && db && item.id) {
+          await updateDoc(doc(db, "grain_entries", item.id), { debt: 0 });
+        }
+      }
+      localStorage.setItem("ehil_entries_v1", JSON.stringify(entries.map(({ id, ...rest }) => rest)));
+      render();
+      openHistory(activePartyKey);
+      showMsg("እዳው ተከፍሎ ተሰርዟል።", "ok");
+    } catch (e) { showMsg("እዳ መሰረዝ አልተቻለም: " + e.message, "err"); }
+  };
+
+  function calcBalance() {
+    const totalIn = roundQ(entries.filter(x => x.type === "in").reduce((s, x) => s + Number(x.qty || 0), 0));
+    const totalOut = roundQ(entries.filter(x => x.type === "out").reduce((s, x) => s + Number(x.qty || 0), 0));
+    const totalDebt = entries.reduce((s, x) => s + Number(x.debt || 0), 0);
+    return { totalIn, totalOut, balance: roundQ(totalIn - totalOut), totalDebt };
+  }
+
+  function render() {
+    const { totalIn, totalOut, balance, totalDebt } = calcBalance();
+    document.getElementById("totalIn").textContent = formatQ(totalIn);
+    document.getElementById("totalOut").textContent = formatQ(totalOut);
+    document.getElementById("balance").textContent = formatQ(balance);
+    document.getElementById("totalDebt").textContent = totalDebt;
+
+    const map = new Map();
+    const placesSet = new Set();
+
+    for (const x of entries) {
+      const rawName = normalizeName(x.party);
+      const key = rawName.toLowerCase();
+      const place = normalizePlace(x.location);
+      const grain = (x.grain || "").trim();
+      const note = (x.note || "").trim();
+      if (place) placesSet.add(place);
+      if (!map.has(key)) {
+        map.set(key, { key, name: rawName, places: new Set(), grains: new Set(), notes: new Set(), inQty: 0, outQty: 0, debt: 0 });
+      }
+      const p = map.get(key);
+      if (place) p.places.add(place);
+      if (grain) p.grains.add(grain);
+      if (note) p.notes.add(note);
+      if (x.type === "in") p.inQty = roundQ(p.inQty + Number(x.qty || 0));
+      else p.outQty = roundQ(p.outQty + Number(x.qty || 0));
+      p.debt += Number(x.debt || 0);
+    }
+
+    const allParties = Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+    partyListEl.innerHTML = allParties.filter(p => p.name !== "ያልተገለጸ").map(p => `<option value="${p.name}"></option>`).join("");
+    locationListEl.innerHTML = Array.from(placesSet).sort().map(loc => `<option value="${loc}"></option>`).join("");
+
+    const search = (document.getElementById("partySearch")?.value || "").trim().toLowerCase();
+    const filtered = search
+      ? allParties.filter(p => [p.name, ...Array.from(p.places), ...Array.from(p.grains), ...Array.from(p.notes), p.debt > 0 ? "እዳ debt" : ""].join(" ").toLowerCase().includes(search))
+      : allParties;
+
+    summaryEl.innerHTML = filtered.map(p => {
+      const net = roundQ(p.inQty - p.outQty);
+      const balanceText = net < 0
+        ? `<span class="badge-credit">${formatQ(Math.abs(net))} (ቅናሽ/ብድር)</span>`
+        : formatQ(net);
+      const placeText = Array.from(p.places).join(", ") || "-";
+      const hasDebt = p.debt > 0;
+      return `
+        <tr class="party-row ${hasDebt ? "debt-row" : ""}" onclick="openHistory('${p.key.replace(/'/g, "\\'")}')">
+          <td><strong>${p.name}</strong></td>
+          <td>${placeText}</td>
+          <td>${formatQ(p.inQty)}</td>
+          <td>${formatQ(p.outQty)}</td>
+          <td>${balanceText}</td>
+          <td>${hasDebt ? p.debt + " ብር" : "0"}</td>
+        </tr>
+      `;
+    }).join("") || `<tr><td colspan="6" style="color:var(--muted);">ምንም መዝገብ አልተገኘም።</td></tr>`;
+
+    rowsEl.innerHTML = entries.slice().reverse().map(x => `
+      <tr class="${Number(x.debt || 0) > 0 ? "debt-row" : ""}">
+        <td>${x.date || ""}</td>
+        <td>${x.type === "in" ? "ገቢ" : "ወጪ"}</td>
+        <td>${x.grain || ""}</td>
+        <td>${formatQ(x.qty)}</td>
+        <td>${normalizeName(x.party)}</td>
+        <td>${normalizePlace(x.location) || "-"}</td>
+        <td>${Number(x.debt || 0) > 0 ? Number(x.debt) + " ብር" : "0"}</td>
+        <td>${x.note || ""}</td>
+      </tr>
+    `).join("");
+  }
+
+  async function loadEntries() {
+    if (!localMode && currentUser && db) {
+      const q = query(collection(db, "grain_entries"), where("uid", "==", currentUser.uid));
+      const snap = await getDocs(q);
+      entries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    } else {
+      entries = JSON.parse(localStorage.getItem("ehil_entries_v1") || "[]");
+    }
+    render();
+  }
+
+  window.addEntry = async () => {
+    clearMsg();
+    const rawQty = Number(document.getElementById("qty").value);
+    if (!rawQty || rawQty <= 0) return showMsg("ትክክለኛ ብዛት አስገባ።", "err");
+
+    const unit = document.getElementById("unit").value;
+    const qtyQuintals = roundQ(unit === "kg" ? rawQty / 100 : rawQty);
+    const partyName = normalizeName(document.getElementById("party").value);
+    const locationVal = normalizePlace(document.getElementById("location").value);
+    const debtVal = Math.max(0, Number(document.getElementById("debt").value || 0));
+    const noteText = document.getElementById("note").value.trim();
+    const { balance } = calcBalance();
+    const isCredit = entryType === "out" && qtyQuintals > balance;
+
+    const item = {
+      date: new Date().toISOString().slice(0, 10),
+      type: entryType,
+      grain: document.getElementById("grain").value,
+      qty: qtyQuintals,
+      party: partyName === "ያልተገለጸ" ? "" : partyName,
+      location: locationVal,
+      debt: debtVal,
+      note: isCredit ? (noteText ? `${noteText} (ቅናሽ/ብድር)` : "ቅናሽ/ብድር") : noteText
+    };
+
+    let docId = null;
+    if (!localMode && currentUser && db) {
+      const ref = await addDoc(collection(db, "grain_entries"), { ...item, uid: currentUser.uid });
+      docId = ref.id;
+    }
+    entries.push(docId ? { id: docId, ...item } : item);
+    localStorage.setItem("ehil_entries_v1", JSON.stringify(entries.map(({ id, ...rest }) => rest)));
+
+    document.getElementById("qty").value = "";
+    document.getElementById("party").value = "";
+    document.getElementById("location").value = "";
+    document.getElementById("debt").value = "";
+    document.getElementById("note").value = "";
+    updateUnitHint();
+    render();
+    showMsg(isCredit ? "በቅናሽ/ብድር ተመዝግቧል።" : "ተመዝግቧል።", "ok");
+  };
+
+  window.exportCSV = () => {
+    const csv = ["date,type,grain,qty_quintals,party,location,debt,note", ...entries.map(x => [x.date, x.type, x.grain, x.qty, x.party, x.location || "", x.debt || 0, x.note].join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ehil_inventory.csv";
+    a.click();
+  };
+
+  window.exportJSON = () => {
+    const blob = new Blob([JSON.stringify(entries.map(({ id, ...rest }) => rest), null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ehil_backup.json";
+    a.click();
+  };
+
+  window.importJSON = async (ev) => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data)) return showMsg("የBackup ፋይሉ ትክክል አይደለም።", "err");
+    entries = data;
+    localStorage.setItem("ehil_entries_v1", JSON.stringify(entries.map(({ id, ...rest }) => rest)));
+    render();
+    showMsg("Backup ተመልሷል።", "ok");
+  };
+</script>
+</body>
+</html>
