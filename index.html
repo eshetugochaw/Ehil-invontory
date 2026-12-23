@@ -44,6 +44,9 @@
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
     .modal-backdrop.open { display: flex; }
     .modal-box { background: var(--card); border-radius: 14px; border: 1px solid var(--border); max-width: 640px; width: 100%; max-height: 85vh; overflow: auto; padding: 16px; }
+    .rename-box { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .rename-box input { flex: 1 1 190px; }
+    .rename-box button { width: auto; padding: 10px 16px; }
   </style>
 </head>
 <body>
@@ -130,7 +133,7 @@
 
     <div class="card" style="overflow-x:auto;">
       <div class="card-head">
-        <h2>የደንበኞች ማጠቃለያ (ለታሪክ ስሙን ንካ)</h2>
+        <h2>የደንበኞች ማጠቃለያ (ለታሪክ ወይም ስም ለመቀየር ንካ)</h2>
         <input id="partySearch" type="search" placeholder="በስም ፈልግ..." oninput="render()" style="max-width:220px; padding:9px 12px;" />
       </div>
       <table>
@@ -164,6 +167,10 @@
       <h2 id="historyTitle">የደንበኛ ታሪክ</h2>
       <button class="btn-soft" type="button" style="width:auto; padding:7px 12px;" onclick="closeHistory()">ዝጋ</button>
     </div>
+    <div class="rename-box">
+      <input id="renameInput" type="text" placeholder="ትክክለኛውን ስም ጻፍ (ምሳሌ ደርጉ)" />
+      <button class="btn-primary" type="button" onclick="renameParty()">ስም አስተካክል</button>
+    </div>
     <p id="historyStats" style="color:var(--muted); margin:0 0 10px; font-size:0.92rem;"></p>
     <table>
       <thead>
@@ -177,7 +184,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, getDocs, query, where, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDZi3KHe2o4Gtks6IFophNDgePew3WuWJI",
@@ -198,7 +205,7 @@
   const btnOut = document.getElementById("btnOut");
   const saveBtn = document.getElementById("saveBtn");
 
-  let auth = null, db = null, currentUser = null, localMode = false, entryType = "in", entries = [], logOpen = false;
+  let auth = null, db = null, currentUser = null, localMode = false, entryType = "in", entries = [], logOpen = false, activePartyKey = "";
 
   function normalizeName(name) {
     return (name || "ያልተገለጸ").trim().replace(/\s+/g, " ");
@@ -295,6 +302,7 @@
   };
 
   window.openHistory = (key) => {
+    activePartyKey = key;
     const items = entries.filter(x => normalizeName(x.party).toLowerCase() === key);
     if (!items.length) return;
     const displayName = normalizeName(items[0].party);
@@ -302,6 +310,7 @@
     const outQty = items.filter(x => x.type === "out").reduce((s, x) => s + Number(x.qty || 0), 0);
     const net = inQty - outQty;
     document.getElementById("historyTitle").textContent = `ታሪክ: ${displayName}`;
+    document.getElementById("renameInput").value = displayName === "ያልተገለጸ" ? "" : displayName;
     document.getElementById("historyStats").textContent =
       `ገቢ: ${inQty} | ወጪ: ${outQty} | ቀሪ/ቅናሽ: ${net < 0 ? Math.abs(net) + " (ቅናሽ/ብድር)" : net}`;
     document.getElementById("historyRows").innerHTML = items.slice().reverse().map(x => `
@@ -317,7 +326,33 @@
   };
 
   window.closeHistory = () => {
+    activePartyKey = "";
     document.getElementById("historyModal").classList.remove("open");
+  };
+
+  window.renameParty = async () => {
+    clearMsg();
+    const nextName = normalizeName(document.getElementById("renameInput").value);
+    if (!nextName || nextName === "ያልተገለጸ") {
+      return showMsg("ትክክለኛ አዲስ ስም አስገባ።", "err");
+    }
+    const matching = entries.filter(x => normalizeName(x.party).toLowerCase() === activePartyKey);
+    if (!matching.length) return;
+
+    try {
+      for (const item of matching) {
+        item.party = nextName;
+        if (!localMode && currentUser && db && item.id) {
+          await updateDoc(doc(db, "grain_entries", item.id), { party: nextName });
+        }
+      }
+      localStorage.setItem("ehil_entries_v1", JSON.stringify(entries.map(({ id, ...rest }) => rest)));
+      render();
+      openHistory(nextName.toLowerCase());
+      showMsg(`ስሙ ወደ "${nextName}" ተቀይሯል።`, "ok");
+    } catch (e) {
+      showMsg("ስም ማስተካከል አልተቻለም: " + e.message, "err");
+    }
   };
 
   function calcBalance() {
@@ -384,7 +419,7 @@
     if (!localMode && currentUser && db) {
       const q = query(collection(db, "grain_entries"), where("uid", "==", currentUser.uid));
       const snap = await getDocs(q);
-      entries = snap.docs.map(d => d.data());
+      entries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     } else {
       entries = JSON.parse(localStorage.getItem("ehil_entries_v1") || "[]");
     }
@@ -410,13 +445,17 @@
       note: isCredit ? (noteText ? `${noteText} (ቅናሽ/ብድር)` : "ቅናሽ/ብድር") : noteText
     };
 
+    let docId = null;
     if (!localMode && currentUser && db) {
-      await addDoc(collection(db, "grain_entries"), { ...item, uid: currentUser.uid });
-    } else {
-      localStorage.setItem("ehil_entries_v1", JSON.stringify([...entries, item]));
+      const ref = await addDoc(collection(db, "grain_entries"), { ...item, uid: currentUser.uid });
+      docId = ref.id;
     }
-    entries.push(item);
+    entries.push(docId ? { id: docId, ...item } : item);
+    localStorage.setItem("ehil_entries_v1", JSON.stringify(entries.map(({ id, ...rest }) => rest)));
+
     document.getElementById("qty").value = "";
+    document.getElementById("party").value = "";
+    document.getElementById("note").value = "";
     render();
     showMsg(isCredit ? "በቅናሽ/ብድር ተመዝግቧል።" : "ተመዝግቧል።", "ok");
   };
@@ -431,7 +470,7 @@
   };
 
   window.exportJSON = () => {
-    const blob = new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(entries.map(({ id, ...rest }) => rest), null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "ehil_backup.json";
@@ -444,7 +483,7 @@
     const data = JSON.parse(await file.text());
     if (!Array.isArray(data)) return showMsg("የBackup ፋይሉ ትክክል አይደለም።", "err");
     entries = data;
-    localStorage.setItem("ehil_entries_v1", JSON.stringify(entries));
+    localStorage.setItem("ehil_entries_v1", JSON.stringify(entries.map(({ id, ...rest }) => rest)));
     render();
     showMsg("Backup ተመልሷል።", "ok");
   };
