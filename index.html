@@ -11,24 +11,25 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     html, body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; overflow-x: clip; max-width: 100%; }
-    .wrap { max-width: 820px; width: 100%; margin: 0 auto; }
+    .wrap { max-width: 860px; width: 100%; margin: 0 auto; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; width: 100%; overflow-wrap: anywhere; }
-    h1, h2 { margin: 0 0 10px; font-size: 1.2rem; }
-    .form-stack { display: flex; flex-direction: column; gap: 12px; }
-    label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
-    input, select, button { width: 100%; min-width: 0; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 1rem; }
+    h1, h2 { margin: 0 0 10px; font-size: 1.18rem; }
+    .form-stack { display: flex; flex-direction: column; gap: 11px; }
+    label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+    input, select, button { width: 100%; min-width: 0; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.98rem; }
     button { cursor: pointer; font-weight: 600; border: none; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-soft { background: #e8efe9; color: var(--text); border: 1px solid var(--border); }
+    .btn-mini { width: auto; padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
     .mode-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .mode-btns button.active.in { background: var(--primary); color: #fff; }
     .mode-btns button.active.out { background: var(--danger); color: #fff; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 10px; text-align: center; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; text-align: center; }
     .stat-box { background: #f8faf8; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
-    .stat-num { font-size: 1.25rem; font-weight: 700; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 10px 6px; border-bottom: 1px solid var(--border); text-align: left; overflow-wrap: anywhere; }
+    .stat-num { font-size: 1.12rem; font-weight: 700; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 9px 6px; border-bottom: 1px solid var(--border); text-align: left; overflow-wrap: anywhere; }
     .party-row { cursor: pointer; }
     .party-row:hover, .party-row:active { background: #eef4ef; }
     .debt-row { background: var(--danger-bg); color: var(--danger); }
@@ -41,16 +42,17 @@
     .toolbar button, .toolbar label { flex: 1 1 140px; min-width: 0; text-align: center; }
     .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
     .card-head h2 { margin: 0; }
-    .search-wrap { display: flex; gap: 6px; align-items: center; flex: 1 1 240px; max-width: 320px; }
+    .search-wrap { display: flex; gap: 6px; align-items: center; flex: 1 1 240px; max-width: 330px; }
     .search-wrap button { width: auto; padding: 9px 12px; }
     .badge-credit { color: var(--danger); font-weight: 600; }
     .hint { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .actions-cell { display: flex; gap: 5px; flex-wrap: wrap; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
     .modal-backdrop.open { display: flex; }
-    .modal-box { background: var(--card); border-radius: 14px; border: 1px solid var(--border); max-width: 680px; width: 100%; max-height: 85vh; overflow: auto; padding: 16px; }
+    .modal-box { background: var(--card); border-radius: 14px; border: 1px solid var(--border); max-width: 760px; width: 100%; max-height: 88vh; overflow: auto; padding: 16px; }
     .rename-box { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .rename-box input { flex: 1 1 190px; }
-    .rename-box button { width: auto; padding: 10px 16px; }
+    .rename-box button { width: auto; padding: 10px 14px; }
   </style>
 </head>
 <body>
@@ -88,18 +90,24 @@
     </div>
 
     <div class="card stats">
-      <div class="stat-box"><div>ጠቅላላ ገቢ</div><div id="totalIn" class="stat-num">0 ኩንታል</div></div>
+      <div class="stat-box"><div>የደንበኛ ገቢ</div><div id="totalIn" class="stat-num">0 ኩንታል</div></div>
       <div class="stat-box"><div>ጠቅላላ ወጪ</div><div id="totalOut" class="stat-num">0 ኩንታል</div></div>
+      <div class="stat-box"><div>የራስ ግዥ ክምችት</div><div id="ownStock" class="stat-num">0 ኩንታል</div></div>
       <div class="stat-box"><div>ቀሪ በመጋዘን</div><div id="balance" class="stat-num">0 ኩንታል</div></div>
       <div class="stat-box"><div>ጠቅላላ እዳ (ብር)</div><div id="totalDebt" class="stat-num debt-text">0</div></div>
+      <div class="stat-box"><div>የራስ ግዥ ወጪ (ብር)</div><div id="ownCost" class="stat-num">0</div></div>
     </div>
 
     <div class="card">
-      <h2>አዲስ ገቢ ወይም ወጪ መዝግብ</h2>
+      <h2>አዲስ ገቢ ወይም ወጪ መዝግብ (የደንበኞች)</h2>
       <div class="form-stack">
         <div class="mode-btns">
           <button id="btnIn" class="btn-soft active in" type="button" onclick="setType('in')">+ ገቢ (ወደ መጋዘን)</button>
           <button id="btnOut" class="btn-soft" type="button" onclick="setType('out')">- ወጪ (ከመጋዘን)</button>
+        </div>
+        <div>
+          <label>ቀን (የኢትዮጵያ ቀን መቁጠሪያ)</label>
+          <input id="entryDateEt" type="text" placeholder="ምሳሌ 14/04/2019" />
         </div>
         <div>
           <label>የእህል ዓይነት</label>
@@ -139,7 +147,7 @@
         </div>
         <div>
           <label>ማስታወሻ</label>
-          <input id="note" type="text" placeholder="ቀን ወይም ባች" />
+          <input id="note" type="text" placeholder="ባች ወይም ማብራሪያ" />
         </div>
         <button id="saveBtn" class="btn-primary" type="button" onclick="addEntry()">+ ገቢ መዝግብ</button>
       </div>
@@ -147,9 +155,59 @@
       <div class="toolbar">
         <button class="btn-soft" type="button" onclick="exportCSV()">ወደ Excel (CSV)</button>
         <button class="btn-soft" type="button" onclick="exportJSON()">Backup አስቀምጥ</button>
-        <label class="btn-soft" style="padding:12px; cursor:pointer;">
+        <label class="btn-soft" style="padding:11px; cursor:pointer;">
           Backup መልስ <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
         </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>በብር የተገዛ የራስ እህል ክምችት መዝገቢያ</h2>
+      <div class="form-stack">
+        <div>
+          <label>የገባበት ቀን (የኢትዮጵያ ቀን መቁጠሪያ)</label>
+          <input id="ownDateEt" type="text" placeholder="ምሳሌ 14/04/2019" />
+        </div>
+        <div>
+          <label>የእህል ዓይነት</label>
+          <select id="ownGrain">
+            <option>በቆሎ</option>
+            <option>ለውዝ</option>
+            <option>ጤፍ</option>
+            <option>ስንዴ</option>
+            <option>ሌላ</option>
+          </select>
+        </div>
+        <div>
+          <label>የ1 ኩንታል ዋጋ (ብር)</label>
+          <input id="ownPrice" type="number" step="any" min="0" placeholder="ምሳሌ 4500" oninput="updateOwnHint()" />
+        </div>
+        <div>
+          <label>የመለኪያ ዓይነት</label>
+          <select id="ownUnit" onchange="updateOwnHint()">
+            <option value="q">ኩንታል</option>
+            <option value="kg">ኪሎ (100 ኪሎ = 1 ኩንታል)</option>
+          </select>
+        </div>
+        <div>
+          <label>የተገዛ ብዛት</label>
+          <input id="ownQty" type="number" step="0.01" min="0.01" placeholder="ምሳሌ 5" oninput="updateOwnHint()" />
+          <div id="ownHint" class="hint">ጠቅላላ ወጪ: 0 ብር</div>
+        </div>
+        <div>
+          <label>ማስታወሻ</label>
+          <input id="ownNote" type="text" placeholder="የተገዛበት ገበያ ወይም ባች" />
+        </div>
+        <button class="btn-primary" type="button" onclick="addOwnPurchase()">+ የራስ ግዥ መዝግብ</button>
+      </div>
+
+      <div style="overflow-x:auto; margin-top:12px;">
+        <table>
+          <thead>
+            <tr><th>ቀን (ኢ.ቆ)</th><th>እህል</th><th>ብዛት</th><th>የ1 ኩንታል ዋጋ</th><th>ጠቅላላ ብር</th><th>ማስታወሻ</th><th>ድርጊት</th></tr>
+          </thead>
+          <tbody id="ownRows"></tbody>
+        </table>
       </div>
     </div>
 
@@ -163,7 +221,7 @@
       </div>
       <table>
         <thead>
-          <tr><th>ስም</th><th>ቦታ</th><th>ገቢ (ኩንታል)</th><th>ወጪ (ኩንታል)</th><th>ቀሪ/ቅናሽ</th><th>እዳ (ብር)</th></tr>
+          <tr><th>ስም</th><th>ቦታ</th><th>ገቢ</th><th>ወጪ</th><th>ቀሪ/ቅናሽ</th><th>እዳ (ብር)</th></tr>
         </thead>
         <tbody id="partySummary"></tbody>
       </table>
@@ -171,13 +229,13 @@
 
     <div class="card" style="overflow-x:auto;">
       <div class="card-head">
-        <h2>የዕለቱ ዝርዝር (አማራጭ)</h2>
+        <h2>የዕለቱ ዝርዝር (ማረም / መሰረዝ ይቻላል)</h2>
         <button id="toggleLogBtn" class="btn-soft" type="button" style="width:auto; padding:8px 14px;" onclick="toggleLog()">ዝርዝር አሳይ</button>
       </div>
       <div id="logWrap" class="hidden">
         <table>
           <thead>
-            <tr><th>ቀን</th><th>ዓይነት</th><th>እህል</th><th>ኩንታል</th><th>ስም</th><th>ቦታ</th><th>እዳ</th><th>ማስታወሻ</th></tr>
+            <tr><th>ቀን (ኢ.ቆ)</th><th>ዓይነት</th><th>እህል</th><th>ኩንታል</th><th>ስም</th><th>ቦታ</th><th>እዳ</th><th>ማስታወሻ</th><th>ድርጊት</th></tr>
           </thead>
           <tbody id="rows"></tbody>
         </table>
@@ -200,7 +258,7 @@
     <p id="historyStats" style="color:var(--muted); margin:0 0 10px; font-size:0.92rem;"></p>
     <table>
       <thead>
-        <tr><th>ቀን</th><th>ዓይነት</th><th>እህል</th><th>ኩንታል</th><th>ቦታ</th><th>እዳ</th><th>ማስታወሻ</th></tr>
+        <tr><th>ቀን (ኢ.ቆ)</th><th>ዓይነት</th><th>እህል</th><th>ኩንታል</th><th>ቦታ</th><th>እዳ</th><th>ማስታወሻ</th><th>ድርጊት</th></tr>
       </thead>
       <tbody id="historyRows"></tbody>
     </table>
@@ -210,7 +268,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, collection, addDoc, getDocs, query, where, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, getDocs, query, where, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDZi3KHe2o4Gtks6IFophNDgePew3WuWJI",
@@ -225,6 +283,7 @@
   const emailEl = document.getElementById("authEmail");
   const passEl = document.getElementById("authPass");
   const rowsEl = document.getElementById("rows");
+  const ownRowsEl = document.getElementById("ownRows");
   const summaryEl = document.getElementById("partySummary");
   const partyListEl = document.getElementById("partyList");
   const locationListEl = document.getElementById("locationList");
@@ -232,59 +291,81 @@
   const btnOut = document.getElementById("btnOut");
   const saveBtn = document.getElementById("saveBtn");
 
-  let auth = null, db = null, currentUser = null, localMode = false, entryType = "in", entries = [], logOpen = false, activePartyKey = "";
+  let auth = null, db = null, currentUser = null, localMode = false, entryType = "in";
+  let entries = [], ownPurchases = [], logOpen = false, activePartyKey = "";
 
-  function roundQ(n) {
-    return Math.round((Number(n) || 0) * 100) / 100;
+  // Gregorian -> Ethiopian calendar (approximate civil conversion)
+  function getEthiopianToday() {
+    const now = new Date();
+    const gYear = now.getFullYear();
+    const gMonth = now.getMonth() + 1;
+    const gDay = now.getDate();
+    const isLeap = (gYear % 4 === 0 && gYear % 100 !== 0) || (gYear % 400 === 0);
+    const newYearDay = isLeap ? 12 : 11;
+    let etYear, etMonth, etDay;
+
+    if (gMonth > 9 || (gMonth === 9 && gDay >= newYearDay)) {
+      etYear = gYear - 7;
+      const start = new Date(gYear, 8, newYearDay);
+      const diff = Math.floor((new Date(gYear, gMonth - 1, gDay) - start) / 86400000);
+      etMonth = Math.floor(diff / 30) + 1;
+      etDay = (diff % 30) + 1;
+    } else {
+      etYear = gYear - 8;
+      const prevLeap = ((gYear - 1) % 4 === 0 && (gYear - 1) % 100 !== 0) || ((gYear - 1) % 400 === 0);
+      const prevStart = new Date(gYear - 1, 8, prevLeap ? 12 : 11);
+      const diff = Math.floor((new Date(gYear, gMonth - 1, gDay) - prevStart) / 86400000);
+      etMonth = Math.floor(diff / 30) + 1;
+      etDay = (diff % 30) + 1;
+    }
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(etDay)}/${pad(etMonth)}/${etYear}`;
   }
+
+  function setDefaultEtDates() {
+    const todayEt = getEthiopianToday();
+    const e1 = document.getElementById("entryDateEt");
+    const e2 = document.getElementById("ownDateEt");
+    if (e1 && !e1.value) e1.value = todayEt;
+    if (e2 && !e2.value) e2.value = todayEt;
+  }
+
+  function roundQ(n) { return Math.round((Number(n) || 0) * 100) / 100; }
   function formatQ(n) {
     const r = roundQ(n);
     const q = Math.trunc(r);
     const kg = Math.round((Math.abs(r) - Math.abs(q)) * 100);
-    return kg > 0 ? `${r} ኩንታል (${q}ኩንታል ${kg}ኪሎ)` : `${r} ኩንታል`;
+    return kg > 0 ? `${r} (${q}ኩ ${kg}ኪ)` : `${r}`;
   }
-  function normalizeName(name) {
-    return (name || "ያልተገለጸ").trim().replace(/\s+/g, " ");
-  }
-  function normalizePlace(place) {
-    return (place || "").trim().replace(/\s+/g, " ");
-  }
-  function clearMsg() {
-    const el = document.getElementById("msg");
-    el.textContent = "";
-    el.className = "msg";
-  }
-  function showMsg(text, type = "ok") {
-    const el = document.getElementById("msg");
-    el.textContent = text;
-    el.className = "msg " + type;
-  }
-  function showAuth() {
-    document.getElementById("authCard").classList.remove("hidden");
-    document.getElementById("appSection").classList.add("hidden");
-  }
+  function normalizeName(name) { return (name || "ያልተገለጸ").trim().replace(/\s+/g, " "); }
+  function normalizePlace(place) { return (place || "").trim().replace(/\s+/g, " "); }
+  function clearMsg() { const el = document.getElementById("msg"); el.textContent = ""; el.className = "msg"; }
+  function showMsg(text, type = "ok") { const el = document.getElementById("msg"); el.textContent = text; el.className = "msg " + type; }
+  function showAuth() { document.getElementById("authCard").classList.remove("hidden"); document.getElementById("appSection").classList.add("hidden"); }
   function showApp(label) {
     document.getElementById("authCard").classList.add("hidden");
     document.getElementById("appSection").classList.remove("hidden");
     document.getElementById("statusText").textContent = label;
+    setDefaultEtDates();
   }
 
   window.updateUnitHint = () => {
     const unit = document.getElementById("unit").value;
     const val = Number(document.getElementById("qty").value || 0);
-    const hint = document.getElementById("unitHint");
-    if (unit === "kg") {
-      hint.textContent = `${val} ኪሎ = ${roundQ(val / 100)} ኩንታል`;
-    } else {
-      hint.textContent = `${val} ኩንታል = ${Math.round(val * 100)} ኪሎ`;
-    }
+    document.getElementById("unitHint").textContent = unit === "kg"
+      ? `${val} ኪሎ = ${roundQ(val / 100)} ኩንታል`
+      : `${val} ኩንታል = ${Math.round(val * 100)} ኪሎ`;
   };
 
-  window.clearSearch = () => {
-    const el = document.getElementById("partySearch");
-    if (el) el.value = "";
-    render();
+  window.updateOwnHint = () => {
+    const unit = document.getElementById("ownUnit").value;
+    const qty = Number(document.getElementById("ownQty").value || 0);
+    const price = Number(document.getElementById("ownPrice").value || 0);
+    const qVal = unit === "kg" ? qty / 100 : qty;
+    document.getElementById("ownHint").textContent = `ጠቅላላ ወጪ: ${Math.round(qVal * price)} ብር (${roundQ(qVal)} ኩንታል)`;
   };
+
+  window.clearSearch = () => { document.getElementById("partySearch").value = ""; render(); };
 
   try {
     const app = initializeApp(firebaseConfig);
@@ -295,7 +376,7 @@
       if (user) {
         clearMsg();
         showApp("Cloud: " + user.email);
-        await loadEntries();
+        await loadAllData();
       } else if (!localMode) {
         showAuth();
       }
@@ -305,22 +386,15 @@
     showMsg("Firebase ማስጀመር አልተቻለም: " + e.message, "err");
   }
 
-  window.useLocalOnly = async () => {
-    clearMsg();
-    localMode = true;
-    showApp("Local Mode (በዚህ መሣሪያ ብቻ)");
-    await loadEntries();
-  };
+  window.useLocalOnly = async () => { clearMsg(); localMode = true; showApp("Local Mode (በዚህ መሣሪያ ብቻ)"); await loadAllData(); };
 
   window.loginUser = async () => {
     clearMsg();
     if (!auth) return showMsg("Firebase አልተጀመረም።", "err");
-    const em = emailEl.value.trim();
-    const pw = passEl.value;
+    const em = emailEl.value.trim(), pw = passEl.value;
     if (!em || !pw) return showMsg("ኢሜይል እና Password አስገባ።", "err");
-    try {
-      await signInWithEmailAndPassword(auth, em, pw);
-    } catch (e) { showMsg("Login ስህተት: " + e.code + " - " + e.message, "err"); }
+    try { await signInWithEmailAndPassword(auth, em, pw); }
+    catch (e) { showMsg("Login ስህተት: " + e.code + " - " + e.message, "err"); }
   };
 
   window.signupUser = async () => {
@@ -334,9 +408,7 @@
 
   window.logoutUser = async () => {
     localMode = false;
-    if (auth && currentUser) {
-      try { await signOut(auth); } catch (e) { showMsg("Logout ስህተት: " + e.message, "err"); }
-    }
+    if (auth && currentUser) { try { await signOut(auth); } catch (e) { showMsg("Logout ስህተት: " + e.message, "err"); } }
     passEl.value = "";
     clearMsg();
     showAuth();
@@ -356,37 +428,167 @@
     document.getElementById("toggleLogBtn").textContent = logOpen ? "ዝርዝር ደብቅ" : "ዝርዝር አሳይ";
   };
 
+  function persistLocal() {
+    localStorage.setItem("ehil_entries_v1", JSON.stringify(entries.map(({ id, ...r }) => r)));
+    localStorage.setItem("ehil_own_purchases_v1", JSON.stringify(ownPurchases.map(({ id, ...r }) => r)));
+  }
+
+  async function loadAllData() {
+    if (!localMode && currentUser && db) {
+      const q1 = query(collection(db, "grain_entries"), where("uid", "==", currentUser.uid));
+      const s1 = await getDocs(q1);
+      entries = s1.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      const q2 = query(collection(db, "own_purchases"), where("uid", "==", currentUser.uid));
+      const s2 = await getDocs(q2);
+      ownPurchases = s2.docs.map(d => ({ id: d.id, ...d.data() }));
+    } else {
+      entries = JSON.parse(localStorage.getItem("ehil_entries_v1") || "[]");
+      ownPurchases = JSON.parse(localStorage.getItem("ehil_own_purchases_v1") || "[]");
+    }
+    render();
+  }
+
+  function calcTotals() {
+    const totalIn = roundQ(entries.filter(x => x.type === "in").reduce((s, x) => s + Number(x.qty || 0), 0));
+    const totalOut = roundQ(entries.filter(x => x.type === "out").reduce((s, x) => s + Number(x.qty || 0), 0));
+    const ownStock = roundQ(ownPurchases.reduce((s, x) => s + Number(x.qty || 0), 0));
+    const ownCost = Math.round(ownPurchases.reduce((s, x) => s + Number(x.totalBirr || 0), 0));
+    const totalDebt = Math.round(entries.reduce((s, x) => s + Number(x.debt || 0), 0));
+    const balance = roundQ(totalIn + ownStock - totalOut);
+    return { totalIn, totalOut, ownStock, ownCost, totalDebt, balance };
+  }
+
+  window.editEntry = async (idx) => {
+    const item = entries[idx];
+    if (!item) return;
+    const nextQty = prompt("አዲስ የኩንታል ብዛት:", item.qty);
+    if (nextQty === null) return;
+    const qNum = Number(nextQty);
+    if (!qNum || qNum <= 0) return showMsg("ትክክለኛ ብዛት አስገባ።", "err");
+
+    const nextType = prompt("ዓይነት (in = ገቢ, out = ወጪ):", item.type);
+    if (nextType !== "in" && nextType !== "out") return showMsg("in ወይም out ብቻ አስገባ።", "err");
+
+    const nextParty = prompt("የደንበኛ/ሻጭ ስም:", item.party || "");
+    const nextDebt = prompt("እዳ (ብር):", item.debt || 0);
+    const nextNote = prompt("ማስታወሻ:", item.note || "");
+
+    item.qty = roundQ(qNum);
+    item.type = nextType;
+    item.party = normalizeName(nextParty) === "ያልተገለጸ" ? "" : normalizeName(nextParty);
+    item.debt = Math.max(0, Number(nextDebt || 0));
+    item.note = (nextNote || "").trim();
+
+    if (!localMode && currentUser && db && item.id) {
+      await updateDoc(doc(db, "grain_entries", item.id), {
+        qty: item.qty, type: item.type, party: item.party, debt: item.debt, note: item.note
+      });
+    }
+    persistLocal();
+    render();
+    if (activePartyKey) openHistory(activePartyKey);
+    showMsg("መዝገቡ ተስተካክሏል።", "ok");
+  };
+
+  window.deleteEntry = async (idx) => {
+    const item = entries[idx];
+    if (!item) return;
+    if (!confirm("ይህን መዝገብ መሰረዝ እርግጥ ነህ?")) return;
+    if (!localMode && currentUser && db && item.id) {
+      await deleteDoc(doc(db, "grain_entries", item.id));
+    }
+    entries.splice(idx, 1);
+    persistLocal();
+    render();
+    if (activePartyKey) {
+      const stillExists = entries.some(x => normalizeName(x.party).toLowerCase() === activePartyKey);
+      if (stillExists) openHistory(activePartyKey);
+      else closeHistory();
+    }
+    showMsg("መዝገቡ ተሰርዟል።", "ok");
+  };
+
+  window.addOwnPurchase = async () => {
+    clearMsg();
+    const rawQty = Number(document.getElementById("ownQty").value);
+    const price = Number(document.getElementById("ownPrice").value);
+    if (!rawQty || rawQty <= 0) return showMsg("የተገዛውን ብዛት አስገባ።", "err");
+    const unit = document.getElementById("ownUnit").value;
+    const qtyQ = roundQ(unit === "kg" ? rawQty / 100 : rawQty);
+    const totalBirr = Math.round(qtyQ * price);
+    const item = {
+      dateEt: (document.getElementById("ownDateEt").value || getEthiopianToday()).trim(),
+      grain: document.getElementById("ownGrain").value,
+      qty: qtyQ,
+      pricePerQ: price,
+      totalBirr,
+      note: document.getElementById("ownNote").value.trim()
+    };
+
+    let docId = null;
+    if (!localMode && currentUser && db) {
+      const ref = await addDoc(collection(db, "own_purchases"), { ...item, uid: currentUser.uid });
+      docId = ref.id;
+    }
+    ownPurchases.push(docId ? { id: docId, ...item } : item);
+    persistLocal();
+
+    document.getElementById("ownQty").value = "";
+    document.getElementById("ownPrice").value = "";
+    document.getElementById("ownNote").value = "";
+    updateOwnHint();
+    render();
+    showMsg("የራስ ግዥ ተመዝግቧል።", "ok");
+  };
+
+  window.deleteOwnPurchase = async (idx) => {
+    const item = ownPurchases[idx];
+    if (!item) return;
+    if (!confirm("ይህን የራስ ግዥ መሰረዝ እርግጥ ነህ?")) return;
+    if (!localMode && currentUser && db && item.id) {
+      await deleteDoc(doc(db, "own_purchases", item.id));
+    }
+    ownPurchases.splice(idx, 1);
+    persistLocal();
+    render();
+    showMsg("የራስ ግዥ ተሰርዟል።", "ok");
+  };
+
   window.openHistory = (key) => {
     activePartyKey = key;
-    const items = entries.filter(x => normalizeName(x.party).toLowerCase() === key);
-    if (!items.length) return;
-    const displayName = normalizeName(items[0].party);
-    const inQty = roundQ(items.filter(x => x.type === "in").reduce((s, x) => s + Number(x.qty || 0), 0));
-    const outQty = roundQ(items.filter(x => x.type === "out").reduce((s, x) => s + Number(x.qty || 0), 0));
-    const debtSum = items.reduce((s, x) => s + Number(x.debt || 0), 0);
+    const indexed = entries.map((x, idx) => ({ x, idx })).filter(({ x }) => normalizeName(x.party).toLowerCase() === key);
+    if (!indexed.length) return;
+    const displayName = normalizeName(indexed[0].x.party);
+    const inQty = roundQ(indexed.filter(({ x }) => x.type === "in").reduce((s, { x }) => s + Number(x.qty || 0), 0));
+    const outQty = roundQ(indexed.filter(({ x }) => x.type === "out").reduce((s, { x }) => s + Number(x.qty || 0), 0));
+    const debtSum = Math.round(indexed.reduce((s, { x }) => s + Number(x.debt || 0), 0));
     const net = roundQ(inQty - outQty);
+
     document.getElementById("historyTitle").textContent = `ታሪክ: ${displayName}`;
     document.getElementById("renameInput").value = displayName === "ያልተገለጸ" ? "" : displayName;
     document.getElementById("historyStats").textContent =
       `ገቢ: ${formatQ(inQty)} | ወጪ: ${formatQ(outQty)} | ቀሪ/ቅናሽ: ${net < 0 ? formatQ(Math.abs(net)) + " (ቅናሽ/ብድር)" : formatQ(net)} | እዳ: ${debtSum} ብር`;
-    document.getElementById("historyRows").innerHTML = items.slice().reverse().map(x => `
+
+    document.getElementById("historyRows").innerHTML = indexed.slice().reverse().map(({ x, idx }) => `
       <tr class="${Number(x.debt || 0) > 0 ? "debt-row" : ""}">
-        <td>${x.date || ""}</td>
+        <td>${x.dateEt || x.date || ""}</td>
         <td>${x.type === "in" ? "ገቢ" : "ወጪ"}</td>
         <td>${x.grain || ""}</td>
         <td>${formatQ(x.qty)}</td>
         <td>${normalizePlace(x.location) || "-"}</td>
         <td>${Number(x.debt || 0) > 0 ? Number(x.debt) + " ብር" : "0"}</td>
         <td>${x.note || ""}</td>
+        <td class="actions-cell">
+          <button class="btn-soft btn-mini" type="button" onclick="editEntry(${idx})">አርም</button>
+          <button class="btn-danger btn-mini" type="button" onclick="deleteEntry(${idx})">ሰርዝ</button>
+        </td>
       </tr>
     `).join("");
     document.getElementById("historyModal").classList.add("open");
   };
 
-  window.closeHistory = () => {
-    activePartyKey = "";
-    document.getElementById("historyModal").classList.remove("open");
-  };
+  window.closeHistory = () => { activePartyKey = ""; document.getElementById("historyModal").classList.remove("open"); };
 
   window.renameParty = async () => {
     clearMsg();
@@ -394,69 +596,70 @@
     if (!nextName || nextName === "ያልተገለጸ") return showMsg("ትክክለኛ አዲስ ስም አስገባ።", "err");
     const matching = entries.filter(x => normalizeName(x.party).toLowerCase() === activePartyKey);
     if (!matching.length) return;
-    try {
-      for (const item of matching) {
-        item.party = nextName;
-        if (!localMode && currentUser && db && item.id) {
-          await updateDoc(doc(db, "grain_entries", item.id), { party: nextName });
-        }
+    for (const item of matching) {
+      item.party = nextName;
+      if (!localMode && currentUser && db && item.id) {
+        await updateDoc(doc(db, "grain_entries", item.id), { party: nextName });
       }
-      localStorage.setItem("ehil_entries_v1", JSON.stringify(entries.map(({ id, ...rest }) => rest)));
-      render();
-      openHistory(nextName.toLowerCase());
-      showMsg(`ስሙ ወደ "${nextName}" ተቀይሯል።`, "ok");
-    } catch (e) { showMsg("ስም ማስተካከል አልተቻለም: " + e.message, "err"); }
+    }
+    persistLocal();
+    render();
+    openHistory(nextName.toLowerCase());
+    showMsg(`ስሙ ወደ "${nextName}" ተቀይሯል።`, "ok");
   };
 
   window.clearPartyDebt = async () => {
     clearMsg();
     const matching = entries.filter(x => normalizeName(x.party).toLowerCase() === activePartyKey && Number(x.debt || 0) > 0);
     if (!matching.length) return showMsg("በዚህ ስም የተመዘገበ እዳ የለም።", "ok");
-    try {
-      for (const item of matching) {
-        item.debt = 0;
-        if (!localMode && currentUser && db && item.id) {
-          await updateDoc(doc(db, "grain_entries", item.id), { debt: 0 });
-        }
+    for (const item of matching) {
+      item.debt = 0;
+      if (!localMode && currentUser && db && item.id) {
+        await updateDoc(doc(db, "grain_entries", item.id), { debt: 0 });
       }
-      localStorage.setItem("ehil_entries_v1", JSON.stringify(entries.map(({ id, ...rest }) => rest)));
-      render();
-      openHistory(activePartyKey);
-      showMsg("እዳው ተከፍሎ ተሰርዟል።", "ok");
-    } catch (e) { showMsg("እዳ መሰረዝ አልተቻለም: " + e.message, "err"); }
+    }
+    persistLocal();
+    render();
+    openHistory(activePartyKey);
+    showMsg("እዳው ተከፍሎ ተሰርዟል።", "ok");
   };
 
-  function calcBalance() {
-    const totalIn = roundQ(entries.filter(x => x.type === "in").reduce((s, x) => s + Number(x.qty || 0), 0));
-    const totalOut = roundQ(entries.filter(x => x.type === "out").reduce((s, x) => s + Number(x.qty || 0), 0));
-    const totalDebt = entries.reduce((s, x) => s + Number(x.debt || 0), 0);
-    return { totalIn, totalOut, balance: roundQ(totalIn - totalOut), totalDebt };
-  }
-
   function render() {
-    const { totalIn, totalOut, balance, totalDebt } = calcBalance();
-    document.getElementById("totalIn").textContent = formatQ(totalIn);
-    document.getElementById("totalOut").textContent = formatQ(totalOut);
-    document.getElementById("balance").textContent = formatQ(balance);
+    const { totalIn, totalOut, ownStock, ownCost, totalDebt, balance } = calcTotals();
+    document.getElementById("totalIn").textContent = `${formatQ(totalIn)} ኩ`;
+    document.getElementById("totalOut").textContent = `${formatQ(totalOut)} ኩ`;
+    document.getElementById("ownStock").textContent = `${formatQ(ownStock)} ኩ`;
+    document.getElementById("balance").textContent = `${formatQ(balance)} ኩ`;
     document.getElementById("totalDebt").textContent = totalDebt;
+    document.getElementById("ownCost").textContent = ownCost;
+
+    ownRowsEl.innerHTML = ownPurchases.slice().reverse().map((x, revIdx) => {
+      const idx = ownPurchases.length - 1 - revIdx;
+      return `
+        <tr>
+          <td>${x.dateEt || ""}</td>
+          <td>${x.grain || ""}</td>
+          <td>${formatQ(x.qty)} ኩ</td>
+          <td>${x.pricePerQ || 0}</td>
+          <td>${x.totalBirr || 0}</td>
+          <td>${x.note || ""}</td>
+          <td><button class="btn-danger btn-mini" type="button" onclick="deleteOwnPurchase(${idx})">ሰርዝ</button></td>
+        </tr>
+      `;
+    }).join("") || `<tr><td colspan="7" style="color:var(--muted);">የራስ ግዥ አልተመዘገበም።</td></tr>`;
 
     const map = new Map();
     const placesSet = new Set();
-
     for (const x of entries) {
       const rawName = normalizeName(x.party);
       const key = rawName.toLowerCase();
       const place = normalizePlace(x.location);
-      const grain = (x.grain || "").trim();
-      const note = (x.note || "").trim();
       if (place) placesSet.add(place);
-      if (!map.has(key)) {
-        map.set(key, { key, name: rawName, places: new Set(), grains: new Set(), notes: new Set(), inQty: 0, outQty: 0, debt: 0 });
-      }
+      if (!map.has(key)) map.set(key, { key, name: rawName, places: new Set(), grains: new Set(), notes: new Set(), inQty: 0, outQty: 0, debt: 0 });
       const p = map.get(key);
       if (place) p.places.add(place);
-      if (grain) p.grains.add(grain);
-      if (note) p.notes.add(note);
+      if (x.grain) p.grains.add(x.grain);
+      if (x.note) p.notes.add(x.note);
       if (x.type === "in") p.inQty = roundQ(p.inQty + Number(x.qty || 0));
       else p.outQty = roundQ(p.outQty + Number(x.qty || 0));
       p.debt += Number(x.debt || 0);
@@ -473,15 +676,12 @@
 
     summaryEl.innerHTML = filtered.map(p => {
       const net = roundQ(p.inQty - p.outQty);
-      const balanceText = net < 0
-        ? `<span class="badge-credit">${formatQ(Math.abs(net))} (ቅናሽ/ብድር)</span>`
-        : formatQ(net);
-      const placeText = Array.from(p.places).join(", ") || "-";
+      const balanceText = net < 0 ? `<span class="badge-credit">${formatQ(Math.abs(net))} (ቅናሽ/ብድር)</span>` : formatQ(net);
       const hasDebt = p.debt > 0;
       return `
         <tr class="party-row ${hasDebt ? "debt-row" : ""}" onclick="openHistory('${p.key.replace(/'/g, "\\'")}')">
           <td><strong>${p.name}</strong></td>
-          <td>${placeText}</td>
+          <td>${Array.from(p.places).join(", ") || "-"}</td>
           <td>${formatQ(p.inQty)}</td>
           <td>${formatQ(p.outQty)}</td>
           <td>${balanceText}</td>
@@ -490,29 +690,25 @@
       `;
     }).join("") || `<tr><td colspan="6" style="color:var(--muted);">ምንም መዝገብ አልተገኘም።</td></tr>`;
 
-    rowsEl.innerHTML = entries.slice().reverse().map(x => `
-      <tr class="${Number(x.debt || 0) > 0 ? "debt-row" : ""}">
-        <td>${x.date || ""}</td>
-        <td>${x.type === "in" ? "ገቢ" : "ወጪ"}</td>
-        <td>${x.grain || ""}</td>
-        <td>${formatQ(x.qty)}</td>
-        <td>${normalizeName(x.party)}</td>
-        <td>${normalizePlace(x.location) || "-"}</td>
-        <td>${Number(x.debt || 0) > 0 ? Number(x.debt) + " ብር" : "0"}</td>
-        <td>${x.note || ""}</td>
-      </tr>
-    `).join("");
-  }
-
-  async function loadEntries() {
-    if (!localMode && currentUser && db) {
-      const q = query(collection(db, "grain_entries"), where("uid", "==", currentUser.uid));
-      const snap = await getDocs(q);
-      entries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    } else {
-      entries = JSON.parse(localStorage.getItem("ehil_entries_v1") || "[]");
-    }
-    render();
+    rowsEl.innerHTML = entries.slice().reverse().map((x, revIdx) => {
+      const idx = entries.length - 1 - revIdx;
+      return `
+        <tr class="${Number(x.debt || 0) > 0 ? "debt-row" : ""}">
+          <td>${x.dateEt || x.date || ""}</td>
+          <td>${x.type === "in" ? "ገቢ" : "ወጪ"}</td>
+          <td>${x.grain || ""}</td>
+          <td>${formatQ(x.qty)}</td>
+          <td>${normalizeName(x.party)}</td>
+          <td>${normalizePlace(x.location) || "-"}</td>
+          <td>${Number(x.debt || 0) > 0 ? Number(x.debt) + " ብር" : "0"}</td>
+          <td>${x.note || ""}</td>
+          <td class="actions-cell">
+            <button class="btn-soft btn-mini" type="button" onclick="editEntry(${idx})">አርም</button>
+            <button class="btn-danger btn-mini" type="button" onclick="deleteEntry(${idx})">ሰርዝ</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
   }
 
   window.addEntry = async () => {
@@ -526,11 +722,12 @@
     const locationVal = normalizePlace(document.getElementById("location").value);
     const debtVal = Math.max(0, Number(document.getElementById("debt").value || 0));
     const noteText = document.getElementById("note").value.trim();
-    const { balance } = calcBalance();
+    const dateEt = (document.getElementById("entryDateEt").value || getEthiopianToday()).trim();
+    const { balance } = calcTotals();
     const isCredit = entryType === "out" && qtyQuintals > balance;
 
     const item = {
-      date: new Date().toISOString().slice(0, 10),
+      dateEt,
       type: entryType,
       grain: document.getElementById("grain").value,
       qty: qtyQuintals,
@@ -546,7 +743,7 @@
       docId = ref.id;
     }
     entries.push(docId ? { id: docId, ...item } : item);
-    localStorage.setItem("ehil_entries_v1", JSON.stringify(entries.map(({ id, ...rest }) => rest)));
+    persistLocal();
 
     document.getElementById("qty").value = "";
     document.getElementById("party").value = "";
@@ -559,7 +756,7 @@
   };
 
   window.exportCSV = () => {
-    const csv = ["date,type,grain,qty_quintals,party,location,debt,note", ...entries.map(x => [x.date, x.type, x.grain, x.qty, x.party, x.location || "", x.debt || 0, x.note].join(","))].join("\n");
+    const csv = ["date_et,type,grain,qty_quintals,party,location,debt,note", ...entries.map(x => [x.dateEt || "", x.type, x.grain, x.qty, x.party, x.location || "", x.debt || 0, x.note].join(","))].join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -568,7 +765,8 @@
   };
 
   window.exportJSON = () => {
-    const blob = new Blob([JSON.stringify(entries.map(({ id, ...rest }) => rest), null, 2)], { type: "application/json" });
+    const payload = { entries: entries.map(({ id, ...r }) => r), ownPurchases: ownPurchases.map(({ id, ...r }) => r) };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "ehil_backup.json";
@@ -579,9 +777,15 @@
     const file = ev.target.files[0];
     if (!file) return;
     const data = JSON.parse(await file.text());
-    if (!Array.isArray(data)) return showMsg("የBackup ፋይሉ ትክክል አይደለም።", "err");
-    entries = data;
-    localStorage.setItem("ehil_entries_v1", JSON.stringify(entries.map(({ id, ...rest }) => rest)));
+    if (Array.isArray(data)) {
+      entries = data;
+    } else if (data && Array.isArray(data.entries)) {
+      entries = data.entries;
+      ownPurchases = Array.isArray(data.ownPurchases) ? data.ownPurchases : [];
+    } else {
+      return showMsg("የBackup ፋይሉ ትክክል አይደለም።", "err");
+    }
+    persistLocal();
     render();
     showMsg("Backup ተመልሷል።", "ok");
   };
