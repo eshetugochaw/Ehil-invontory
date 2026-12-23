@@ -9,13 +9,13 @@
       --bg: #f4f6f3; --card: #ffffff; --text: #1c241e; --muted: #5c6b60;
       --primary: #1f6f43; --primary-bg: #ecfdf3; --primary-border: #b7ebc9;
       --danger: #b42318; --danger-bg: #fef3f2; --danger-border: #f3c6c2;
-      --amber: #9a5b13; --amber-bg: #fff8eb;
+      --amber: #9a5b13; --amber-bg: #fff8eb; --amber-border: #f3dfb8;
       --border: #d7dfd8;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     html, body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; overflow-x: clip; max-width: 100%; }
-    .wrap { max-width: 860px; width: 100%; margin: 0 auto; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; width: 100%; overflow-wrap: anywhere; }
+    .wrap { max-width: 920px; width: 100%; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; width: 100%; overflow-wrap: anywhere; }
     h1, h2 { margin: 0; font-size: 1.12rem; }
     .acc-btn {
       width: 100%; background: #f8faf8; color: var(--text); border: 1px solid var(--border);
@@ -34,9 +34,9 @@
     .btn-soft { background: #e8efe9; color: var(--text); border: 1px solid var(--border); }
     .btn-mini { width: auto; padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; white-space: nowrap; }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
-    @media (max-width: 560px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .stats { grid-template-columns: repeat(2, 1fr); } }
     .stat-box { background: #f8faf8; border: 1px solid var(--border); border-radius: 10px; padding: 12px 8px; }
-    .stat-num { font-size: 1.08rem; font-weight: 700; margin-top: 6px; }
+    .stat-num { font-size: 1.06rem; font-weight: 700; margin-top: 6px; }
     .tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
@@ -68,7 +68,9 @@
     .hidden { display: none; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .toolbar button, .toolbar label { flex: 1 1 140px; min-width: 0; text-align: center; }
-    .search-wrap { display: flex; gap: 6px; align-items: center; flex: 1 1 220px; max-width: 340px; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .filter-bar input, .filter-bar select { flex: 1 1 170px; }
+    .search-wrap { display: flex; gap: 6px; align-items: center; flex: 1 1 220px; }
     .search-wrap button { width: auto; padding: 9px 12px; }
     .hint { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
     .rules-box { background: #f8faf8; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.8rem; color: var(--muted); }
@@ -119,6 +121,13 @@
     .tx-date { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
     .tx-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 0.83rem; color: var(--muted); }
     .tx-note { font-size: 0.84rem; color: var(--text); background: #f8faf8; padding: 6px 8px; border-radius: 7px; overflow-wrap: anywhere; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      #authCard, .acc-btn, .toolbar, .search-wrap, .filter-bar, #syncBtn, .no-print { display: none !important; }
+      .acc-body.hidden { display: block !important; }
+      .card { border: 1px solid #ccc; box-shadow: none; break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
@@ -154,7 +163,8 @@
           <h1>የኩንታል እህል ክምችት መዝገብ</h1>
           <small id="statusText" style="color:var(--muted);"></small>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-soft" type="button" style="width:auto;" onclick="window.print()">ሪፖርት አትም</button>
           <button id="syncBtn" class="btn-soft" type="button" style="width:auto;" onclick="syncLocalToCloud()">Cloud Sync</button>
           <button class="btn-soft" type="button" style="width:auto;" onclick="logoutUser()">ውጣ (Logout)</button>
         </div>
@@ -331,9 +341,17 @@
         <span id="arrSummary">+</span>
       </button>
       <div id="secSummary" class="acc-body hidden">
-        <div class="search-wrap" style="margin-bottom:8px;">
-          <input id="partySearch" type="text" placeholder="ስም፣ ቦታ፣ እህል፣ እዳ ወይም ጨርሷል ፈልግ..." oninput="render()" onkeyup="render()" />
-          <button class="btn-soft" type="button" onclick="clearSearch()">×</button>
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <input id="partySearch" type="text" placeholder="ስም፣ ቦታ፣ እህል፣ እዳ ወይም ጨርሷል ፈልግ..." oninput="render()" onkeyup="render()" />
+            <button class="btn-soft" type="button" onclick="clearSearch()">×</button>
+          </div>
+          <select id="partyFilter" onchange="render()">
+            <option value="all">ሁሉም ደንበኞች</option>
+            <option value="active">ቀሪ እህል ያላቸው</option>
+            <option value="debt">እዳ ያለባቸው</option>
+            <option value="done">ጨርሷል (✓)</option>
+          </select>
         </div>
         <div class="tbl-scroll">
           <table>
@@ -416,12 +434,13 @@ service cloud.firestore {
       </div>
 
       <div id="debtPanel" class="m-panel hidden">
-        <div class="m-panel-title">የብር እዳ መዝግብ ወይም ክፈል</div>
+        <div class="m-panel-title">የብር እዳ መዝግብ ወይም ከፊል ክፈል</div>
         <input id="addDebtInput" type="number" step="any" min="1" placeholder="የብር መጠን (ምሳሌ 900)" />
         <input id="addDebtNoteInput" type="text" placeholder="ምክንያት (አማራጭ)" />
         <div class="m-panel-btns">
           <button class="btn-danger" type="button" onclick="addDebtToActiveParty()">+ እዳ መዝግብ</button>
-          <button id="clearDebtBtn" class="btn-soft" type="button" onclick="clearPartyDebt()">✓ እዳ ተከፍሏል</button>
+          <button class="btn-soft" type="button" onclick="payPartialDebt()">ከፊል ክፍያ ቀንስ</button>
+          <button id="clearDebtBtn" class="btn-soft" type="button" onclick="clearPartyDebt()">✓ ሙሉ ተከፍሏል</button>
         </div>
       </div>
 
@@ -684,7 +703,7 @@ service cloud.firestore {
     if (!qty || qty <= 0) return showMsg("የተሸጠውን የኩንታል ብዛት አስገባ።", "err");
     if (broker === "ያልተገለጸ") return showMsg("የደላላውን / የተረካቢውን ስም አስገባ።", "err");
 
-    const item = { dateEt: toEthiopianDate(), type: "out", grain: document.getElementById("sellGrain").value, qty, party: broker, location: "", debt: 0, note: `ለተረካቢ ተሸጠ (${price} ብር/ኩ, ድምር ${Math.round(qty * price)} ብር)` };
+    const item = { dateEt: toEthiopianDate(), type: "out", grain: document.getElementById("sellGrain").value, qty, party: broker, location: "", debt: 0, pricePerQ: price, note: `ለተረካቢ ተሸጠ (${price} ብር/ኩ, ድምር ${Math.round(qty * price)} ብር)` };
     if (!localMode && currentUser && db) { const ref = await addDoc(collection(db, "grain_entries"), { ...item, uid: currentUser.uid }); item.id = ref.id; }
     entries.push(item);
     persistLocal();
@@ -717,20 +736,20 @@ service cloud.firestore {
     const btn = document.getElementById("syncBtn");
     btn.disabled = true; btn.textContent = "Sync...";
     try {
-      const existingE = new Set(entries.map(recordKey));
-      const existingO = new Set(ownPurchases.map(recordKey));
+      const existingE = new Set(entries.filter(e => e.id).map(recordKey));
+      const existingO = new Set(ownPurchases.filter(e => e.id).map(recordKey));
       let added = 0;
       for (const x of entries.filter(r => !r.id)) {
         const k = recordKey(x);
-        if (existingE.has(k) && entries.some(e => e.id && recordKey(e) === k)) continue;
+        if (existingE.has(k)) continue;
         const ref = await addDoc(collection(db, "grain_entries"), { ...x, uid: currentUser.uid });
-        x.id = ref.id; added++;
+        x.id = ref.id; existingE.add(k); added++;
       }
       for (const x of ownPurchases.filter(r => !r.id)) {
         const k = recordKey(x);
-        if (existingO.has(k) && ownPurchases.some(e => e.id && recordKey(e) === k)) continue;
+        if (existingO.has(k)) continue;
         const ref = await addDoc(collection(db, "own_purchases"), { ...x, uid: currentUser.uid });
-        x.id = ref.id; added++;
+        x.id = ref.id; existingO.add(k); added++;
       }
       persistLocal();
       showMsg(added ? `${added} ያልተሰቀሉ መዝገቦች ወደ Cloud ተልከዋል።` : "ሁሉም መረጃዎች ከCloud ጋር ተመሳስለዋል።", "ok");
@@ -779,23 +798,19 @@ service cloud.firestore {
   window.deleteOwnPurchase = async (idx) => {
     const item = ownPurchases[idx];
     if (!item || !confirm("የራስ ግዥ መዝገቡን መሰረዝ እርግጥ ነህ?")) return;
-    const removed = { ...item };
-    delete removed.id;
+    const removed = { ...item }; delete removed.id;
     if (!localMode && currentUser && db && item.id) await deleteDoc(doc(db, "own_purchases", item.id));
-    ownPurchases.splice(idx, 1);
-    persistLocal();
+    ownPurchases.splice(idx, 1); persistLocal();
     lastDeletedOwn = { item: removed, idx };
     clearTimeout(undoTimer);
     undoTimer = setTimeout(() => { lastDeletedOwn = null; document.getElementById("undoBtn").classList.add("hidden"); }, 12000);
-    render();
-    showMsg("የራስ ግዥ ተሰርዟል።", "ok", true);
+    render(); showMsg("የራስ ግዥ ተሰርዟል።", "ok", true);
   };
 
   window.undoLastDelete = async () => {
     if (!lastDeletedOwn) return;
     const { item, idx } = lastDeletedOwn;
-    lastDeletedOwn = null;
-    clearTimeout(undoTimer);
+    lastDeletedOwn = null; clearTimeout(undoTimer);
     const restored = { ...item };
     if (!localMode && currentUser && db) { const ref = await addDoc(collection(db, "own_purchases"), { ...restored, uid: currentUser.uid }); restored.id = ref.id; }
     ownPurchases.splice(Math.min(idx, ownPurchases.length), 0, restored);
@@ -860,6 +875,27 @@ service cloud.firestore {
     persistLocal(); render(); openHistory(activePartyKey, false); showMsg(`${extraDebt} ብር እዳ ተጨምሯል።`, "ok");
   };
 
+  window.payPartialDebt = async () => {
+    const paid = Number(document.getElementById("addDebtInput").value || 0);
+    if (!paid || paid <= 0) return showMsg("የተከፈለውን የብር መጠን አስገባ።", "err");
+    let remaining = paid;
+    const partyItems = entries.filter(x => normalizeName(x.party).toLowerCase() === activePartyKey && Number(x.debt || 0) > 0);
+    const totalDebt = partyItems.reduce((s, x) => s + Number(x.debt || 0), 0);
+    if (totalDebt <= 0) return showMsg("የሚከፈል እዳ የለም።", "err");
+    for (const item of partyItems) {
+      if (remaining <= 0) break;
+      const cur = Number(item.debt || 0);
+      const cut = Math.min(cur, remaining);
+      item.debt = Math.round(cur - cut);
+      remaining -= cut;
+      const tag = `ከፊል ክፍያ -${Math.round(cut)}ብር (${toEthiopianDate()})`;
+      item.note = item.note ? `${item.note} | ${tag}` : tag;
+      if (!localMode && currentUser && db && item.id) await updateDoc(doc(db, "grain_entries", item.id), { debt: item.debt, note: item.note });
+    }
+    document.getElementById("addDebtInput").value = ""; document.getElementById("addDebtNoteInput").value = "";
+    persistLocal(); render(); openHistory(activePartyKey, false); showMsg(`${Math.round(paid - remaining)} ብር ከእዳ ተቀንሷል።`, "ok");
+  };
+
   window.renameParty = async () => {
     const nextName = normalizeName(document.getElementById("renameInput").value);
     if (!nextName || nextName === "ያልተገለጸ") return showMsg("ስም አስገባ።", "err");
@@ -904,11 +940,17 @@ service cloud.firestore {
     }).join("") || `<tr><td colspan="8" style="color:var(--muted);">የራስ ግዥ አልተመዘገበም።</td></tr>`;
 
     const search = (document.getElementById("partySearch")?.value || "").trim().toLowerCase();
-    const filteredParties = search ? allParties.filter(p => {
+    const modeFilter = document.getElementById("partyFilter")?.value || "all";
+    const filteredParties = allParties.filter(p => {
       const net = roundQ(p.inQty - p.outQty);
-      const isCleared = Math.abs(net) < 0.001 && p.debt <= 0;
-      return [p.name, ...p.places, ...p.grains, ...p.notes, String(p.debt), p.debt > 0 ? "እዳ" : "", isCleared ? "ጨርሷል ተጠናቋል" : ""].join(" ").toLowerCase().includes(search);
-    }) : allParties;
+      const hasDebt = p.debt > 0;
+      const isCleared = Math.abs(net) < 0.001 && !hasDebt;
+      if (modeFilter === "active" && !(net > 0)) return false;
+      if (modeFilter === "debt" && !hasDebt) return false;
+      if (modeFilter === "done" && !isCleared) return false;
+      if (!search) return true;
+      return [p.name, ...p.places, ...p.grains, ...p.notes, String(p.debt), hasDebt ? "እዳ" : "", isCleared ? "ጨርሷል ተጠናቋል" : ""].join(" ").toLowerCase().includes(search);
+    });
 
     document.getElementById("partySummary").innerHTML = filteredParties.map(p => {
       const net = roundQ(p.inQty - p.outQty);
